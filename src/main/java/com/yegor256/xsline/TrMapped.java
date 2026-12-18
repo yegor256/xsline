@@ -4,7 +4,6 @@
  */
 package com.yegor256.xsline;
 
-import java.util.Arrays;
 import java.util.Iterator;
 import java.util.function.Function;
 
@@ -49,9 +48,10 @@ public final class TrMapped<I, T extends Shift> implements Train<I>, Train.Tempo
     public TrMapped(final Train<T> train, final Function<I, T> fun,
         final I... items) {
         this(
-            new TrBulk<>(
-                new TrMapped<>(train, fun)
-            ).with(Arrays.asList(items)).back().back(),
+            TrMapped.withAll(
+                new TrMapped<>(train, fun),
+                items
+            ).back(),
             fun
         );
     }
@@ -100,5 +100,15 @@ public final class TrMapped<I, T extends Shift> implements Train<I>, Train.Tempo
     @Override
     public Train<T> back() {
         return this.origin;
+    }
+
+    @SafeVarargs
+    private static <I, T extends Shift> TrMapped<I, T> withAll(final TrMapped<I, T> train,
+        final I... items) {
+        TrMapped<I, T> result = train;
+        for (final I item : items) {
+            result = result.with(item);
+        }
+        return result;
     }
 }

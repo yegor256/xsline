@@ -15,29 +15,28 @@ import java.util.Iterator;
  * {@link Train#with(Object)}. The following code will add many
  * XSL shifts from classpath to a train:</p>
  *
- * <pre> Train&lt;String&gt; empty = new TrClasspath&lt;&gt;(new TrDefault&lt;&gt;());
- * Train&lt;Shift&gt; full = new TrBulk&lt;&gt;(empty).with(
+ * <pre> Train&lt;Shift&gt; full = new TrBulk&lt;&gt;(new TrFast()).with(
  *   Arrays.asList(
- *     "/foo/test/first.xsl",
- *     "/foo/test/second.xsl",
+ *     new StClasspath("/foo/test/first.xsl"),
+ *     new StClasspath("/foo/test/second.xsl")
  *   )
  * ).back();</pre>
  *
  * <p>Here, the method {@link Train.Temporary#back()} is used to get the
- * train which was extended with shifts by {@link TrBulk}. In the example
- * above, {@code full} train will be a {@link Train} of {@link Shift}
- * objects.</p>
+ * train which was extended with shifts by {@link TrBulk}. The returned train
+ * is a {@link Train}, because {@link Train#with(Object)} and
+ * {@link Train#empty()} only promise a {@link Train} of the same element
+ * type.</p>
  *
  * @param <T> Type of elements inside
- * @param <R> Type of returning train
  * @since 0.3.0
  */
-public final class TrBulk<T, R extends Train<T>> implements Train<Iterable<T>>, Train.Temporary<T> {
+public final class TrBulk<T> implements Train<Iterable<T>>, Train.Temporary<T> {
 
     /**
      * The original train.
      */
-    private final R origin;
+    private final Train<T> origin;
 
     /**
      * Ctor.
@@ -46,7 +45,7 @@ public final class TrBulk<T, R extends Train<T>> implements Train<Iterable<T>>, 
      * @param bulk List of elements to add immediately
      * @since 0.6.0
      */
-    public TrBulk(final R train, final Iterable<T> bulk) {
+    public TrBulk(final Train<T> train, final Iterable<T> bulk) {
         this(new TrBulk<>(train).with(bulk).back());
     }
 
@@ -58,7 +57,7 @@ public final class TrBulk<T, R extends Train<T>> implements Train<Iterable<T>>, 
      * @since 0.10.0
      */
     @SafeVarargs
-    public TrBulk(final R train, final T... bulk) {
+    public TrBulk(final Train<T> train, final T... bulk) {
         this(train, Arrays.asList(bulk));
     }
 
@@ -67,24 +66,22 @@ public final class TrBulk<T, R extends Train<T>> implements Train<Iterable<T>>, 
      *
      * @param train The train to start with
      */
-    public TrBulk(final R train) {
+    public TrBulk(final Train<T> train) {
         this.origin = train;
     }
 
     @Override
-    @SuppressWarnings("unchecked")
-    public TrBulk<T, R> with(final Iterable<T> bulk) {
-        R after = this.origin;
+    public TrBulk<T> with(final Iterable<T> bulk) {
+        Train<T> after = this.origin;
         for (final T shift : bulk) {
-            after = (R) after.with(shift);
+            after = after.with(shift);
         }
         return new TrBulk<>(after);
     }
 
     @Override
-    @SuppressWarnings("unchecked")
-    public TrBulk<T, R> empty() {
-        return new TrBulk<>((R) this.origin.empty());
+    public TrBulk<T> empty() {
+        return new TrBulk<>(this.origin.empty());
     }
 
     @Override
@@ -95,7 +92,7 @@ public final class TrBulk<T, R extends Train<T>> implements Train<Iterable<T>>, 
     }
 
     @Override
-    public R back() {
+    public Train<T> back() {
         return this.origin;
     }
 }
