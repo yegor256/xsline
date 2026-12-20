@@ -155,6 +155,22 @@
             </goals>
           </execution>
         </executions>
+        <configuration>
+          <analysisConfiguration>
+            <revapi.differences>
+              <differences>
+                <item>
+                  <regex>true</regex>
+                  <code>java\.method\.parameterTypeParameterChanged|java\.method\.returnTypeTypeParametersChanged|java\.generics\.formalTypeParameterRemoved</code>
+                  <old>.*TrBulk.*</old>
+                  <new>.*TrBulk.*</new>
+                  <ignore>true</ignore>
+                  <justification>TrBulk no longer promises concrete return type R, as requested in #345.</justification>
+                </item>
+              </differences>
+            </revapi.differences>
+          </analysisConfiguration>
+        </configuration>
       </plugin>
       <plugin>
         <groupId>com.github.spotbugs</groupId>

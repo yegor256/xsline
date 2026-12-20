@@ -4,7 +4,6 @@
  */
 package com.yegor256.xsline;
 
-import java.util.Arrays;
 import java.util.Iterator;
 
 /**
@@ -47,9 +46,10 @@ public final class TrClasspath<T extends Shift> implements Train<String>, Train.
      */
     public TrClasspath(final Train<T> train, final String... paths) {
         this(
-            new TrBulk<>(
-                new TrClasspath<>(train)
-            ).with(Arrays.asList(paths)).back().back()
+            TrClasspath.withAll(
+                new TrClasspath<>(train),
+                paths
+            ).back()
         );
     }
 
@@ -96,5 +96,14 @@ public final class TrClasspath<T extends Shift> implements Train<String>, Train.
         throw new UnsupportedOperationException(
             "Don't iterate here, call back() first"
         );
+    }
+
+    private static <T extends Shift> TrClasspath<T> withAll(final TrClasspath<T> train,
+        final String... paths) {
+        TrClasspath<T> result = train;
+        for (final String path : paths) {
+            result = result.with(path);
+        }
+        return result;
     }
 }
