@@ -7,7 +7,9 @@ package com.yegor256.xsline;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Iterator;
+import java.util.List;
 
 /**
  * Default train.
@@ -33,7 +35,7 @@ public final class TrDefault<T> implements Train<T> {
      * Ctor.
      */
     public TrDefault() {
-        this(new ArrayList<>(0));
+        this(Collections.emptyList());
     }
 
     /**
@@ -43,7 +45,7 @@ public final class TrDefault<T> implements Train<T> {
      */
     @SafeVarargs
     public TrDefault(final T... items) {
-        this(Arrays.asList(items));
+        this((Iterable<T>) Arrays.asList(items));
     }
 
     /**
@@ -52,7 +54,16 @@ public final class TrDefault<T> implements Train<T> {
      * @param items Items
      */
     public TrDefault(final Iterable<T> items) {
-        this.list = items;
+        this(TrDefault.snapshot(items));
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param snapshot Immutable snapshot
+     */
+    private TrDefault(final List<T> snapshot) {
+        this.list = snapshot;
     }
 
     @Override
@@ -73,5 +84,13 @@ public final class TrDefault<T> implements Train<T> {
     @Override
     public Iterator<T> iterator() {
         return this.list.iterator();
+    }
+
+    private static <T> List<T> snapshot(final Iterable<T> items) {
+        final List<T> copy = new ArrayList<>(0);
+        for (final T item : items) {
+            copy.add(item);
+        }
+        return Collections.unmodifiableList(copy);
     }
 }
